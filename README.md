@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Content Forge
 
-## Getting Started
+Personal SEO content toolbench for ecommerce and SaaS clients. 13 tools, no auth, no database — fill a form, get output, copy it out.
 
-First, run the development server:
+## Setup
 
 ```bash
+cp .env.example .env.local   # add your ANTHROPIC_API_KEY (and GEMINI_API_KEY for images)
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's inside
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Generate:** Blog, Article Rewriter, Service Page, Service Area Page, Collection Description, Product Description, Title & Meta, Reddit Post, Image (Google Gemini).
 
-## Learn More
+**Analyze:** On-Page SEO (paste content or a URL — fetched best-effort), Cannibalization Checker, SERP Preview (deterministic, no API call), Schema Generator.
 
-To learn more about Next.js, take a look at the following resources:
+## How generation works
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Every text tool shares one `WRITING RULES` block ([lib/prompts/shared-rules.ts](lib/prompts/shared-rules.ts)) injected at the top of its system prompt.
+2. Output streams live to the browser.
+3. When a generation finishes, a deterministic linter ([lib/linter.ts](lib/linter.ts)) checks it against the rules — em/en dashes, semicolons, banned words, throat-clearing openers, rule-of-three triplets.
+4. Violations trigger one automatic regeneration with the exact failures quoted back to the model. Anything still flagged after the retry is shown to you instead of silently shipped.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All Claude calls use `claude-opus-4-8`. Change a tool's model in its file under [lib/prompts/](lib/prompts/).
 
-## Deploy on Vercel
+## Adding a 14th tool
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create one file in `lib/prompts/` exporting a `ToolDefinition` (fields, system prompt, user-prompt builder), register it in [lib/prompts/index.ts](lib/prompts/index.ts). The form, route, streaming, and lint pipeline are generic — no other changes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Swapping the image provider
+
+Implement `ImageProvider` in [lib/image-provider.ts](lib/image-provider.ts) and return it from `getImageProvider()`. The current adapter is Google Gemini (`gemini-2.5-flash-image`); Google Flow itself has no public API, but this uses the same model family.

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local app launcher (machine-specific absolute paths)
+/Content Forge.app
